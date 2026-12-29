@@ -5,7 +5,12 @@ mod app_err;
 use app_err::AppErr;
 use glfw::{Action, Context, Key};
 
-extern crate glfw;
+// thanks to https://gist.github.com/newvertex/dd2d60290ba98f2c1c157898abb1f1e4
+fn gl_get_string<'a>(name: gl::types::GLenum) -> &'a str {
+    let v = unsafe { gl::GetString(name) };
+    let v: &std::ffi::CStr = unsafe { std::ffi::CStr::from_ptr(v as *const i8) };
+    v.to_str().unwrap()
+}
 
 fn main() -> Result<(), AppErr> {
     // initialize glfw
@@ -17,17 +22,23 @@ fn main() -> Result<(), AppErr> {
 
     let (mut window, events) = 
         glfw.create_window(1280, 720, "Fluid simulation (rust edition)", glfw::WindowMode::Windowed)
-        .expect("failed to init glfw window");
+        .expect("[ERROR] failed to init glfw window");
 
     window.make_current();
     window.set_key_polling(true);
     
     // initialize opengl
     gl::load_with(
-        |s|  
-           window.get_proc_address(s)
-            .expect("ERROR: unable to load opengl with glfw") as *const _
+        |s|
+        window.get_proc_address(s)
+            .expect("[ERROR] unable to load opengl with glfw") 
+        as *const _
     );
+    
+    println!("[INFO] GLFW initialized.");
+    println!("[INFO] OpenGL initialized.");
+    println!("[INFO] OpenGL version: {}", gl_get_string(gl::VERSION));
+    println!("[INFO] GLSL version: {}", gl_get_string(gl::SHADING_LANGUAGE_VERSION));
 
     // get the size of the frame buffer
     let (win_width, win_height) = window.get_framebuffer_size();
