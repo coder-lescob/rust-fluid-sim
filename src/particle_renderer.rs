@@ -3,7 +3,7 @@ use anyhow::Result;
 use crate::shader::{Shader, ShaderError};
 use crate::vertex::Vertex;
 
-pub const DISPLAY_SCALE: f32 = 1.0;
+pub const DISPLAY_SCALE: f32 = 0.01;
 pub const PARTICLE_SIZE: f32 = 0.05;
 
 pub struct ParticleRenderer<const PARTICLE_COUNT: usize> {
@@ -75,8 +75,8 @@ impl<const PARTICLE_COUNT: usize> ParticleRenderer<PARTICLE_COUNT> {
             // write the particles to the buffer
             gl::BufferSubData(gl::ARRAY_BUFFER, 0, size_of::<[Vertex; PARTICLE_COUNT]>() as isize, particles.as_ptr() as *const std::ffi::c_void);
 
-            // gl::Uniform2f(gl::GetUniformLocation(self.program, "window_size"  .as_ptr() as *const i8), screen_size.0 * DISPLAY_SCALE, screen_size.1 * DISPLAY_SCALE);
-            // gl::Uniform1f(gl::GetUniformLocation(self.program, "particle_size".as_ptr() as *const i8), PARTICLE_SIZE);
+            gl::Uniform2f(gl::GetUniformLocation(self.program, c"window_size"  .as_ptr()), screen_size.0 * DISPLAY_SCALE, screen_size.1 * DISPLAY_SCALE);
+            gl::Uniform1f(gl::GetUniformLocation(self.program, c"particle_size".as_ptr()), PARTICLE_SIZE);
             gl::DrawArrays(gl::POINTS, 0, PARTICLE_COUNT as i32);
         }
         unsafe { gl::BindVertexArray(0) };

@@ -7,7 +7,7 @@ mod vertex;
 use anyhow::Result;
 use glfw::{Action, Context, Key};
 
-use crate::{particle_renderer::{PARTICLE_SIZE, ParticleRenderer}, vertex::Vertex};
+use crate::{particle_renderer::ParticleRenderer, vertex::Vertex};
 
 const SIM_PARTICLE_COUNT: usize = 1;
 
@@ -61,16 +61,12 @@ fn main() -> Result<()> {
         (0.1, 0.1).into(); SIM_PARTICLE_COUNT
     ];
     
-    let inv_ratio = win_height as f32 / win_width as f32;
-    println!("[INFO] window size: {}x{}", 10.0, 10.0 * inv_ratio);
-    println!("[INFO] {}", PARTICLE_SIZE * (10.0 * inv_ratio));
-
     while !window.should_close() {
         unsafe {
             gl::Clear(gl::COLOR_BUFFER_BIT);
         }
         
-        particle_renderer.render(&particles, (10.0, 10.0 * inv_ratio));
+        particle_renderer.render(&particles, (win_width as f32, win_height as f32));
 
         window.swap_buffers();
 

@@ -7,9 +7,9 @@ void main() {
     // the pythagoran theorem
     float sqr_radius = relative_coords.x * relative_coords.x + relative_coords.y * relative_coords.y;
 
-    // if (sqr_radius > 1 /* 1² == 1 */) {
-    //     discard;
-    // }
+    if (sqr_radius > 1 /* 1² == 1 */) {
+        discard;
+    }
 
     // blue
     FragColor = vec4(0.0, 0.55, 0.75, 0.0);
