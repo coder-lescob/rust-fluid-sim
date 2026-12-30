@@ -4,7 +4,7 @@ use crate::shader::{Shader, ShaderError};
 use crate::vertex::Vertex;
 
 pub const DISPLAY_SCALE: f32 = 0.01;
-pub const PARTICLE_SIZE: f32 = 0.05;
+pub const PARTICLE_SIZE: f32 = 0.06;
 
 pub struct ParticleRenderer<const PARTICLE_COUNT: usize> {
     program: GLuint,
@@ -74,7 +74,8 @@ impl<const PARTICLE_COUNT: usize> ParticleRenderer<PARTICLE_COUNT> {
         unsafe {
             // write the particles to the buffer
             gl::BufferSubData(gl::ARRAY_BUFFER, 0, size_of::<[Vertex; PARTICLE_COUNT]>() as isize, particles.as_ptr() as *const std::ffi::c_void);
-
+            
+            // send the uniforms to the gpu
             gl::Uniform2f(gl::GetUniformLocation(self.program, c"window_size"  .as_ptr()), screen_size.0 * DISPLAY_SCALE, screen_size.1 * DISPLAY_SCALE);
             gl::Uniform1f(gl::GetUniformLocation(self.program, c"particle_size".as_ptr()), PARTICLE_SIZE);
             gl::DrawArrays(gl::POINTS, 0, PARTICLE_COUNT as i32);

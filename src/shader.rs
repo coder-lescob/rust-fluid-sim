@@ -46,7 +46,8 @@ impl<const TYPE: GLenum> Shader<TYPE> {
                 
                 // bad things happened...
                 println!("[ERROR] compilation of {path} failed");
-                return Err(ShaderError::CompileErr(unsafe { String::from_raw_parts(error_buf.as_ptr() as *mut u8, libc::strlen(error_buf.as_ptr()), libc::strlen(error_buf.as_ptr())) }).into());
+                let len = unsafe { libc::strlen(error_buf.as_ptr()) };
+                return Err(ShaderError::CompileErr(unsafe { String::from_raw_parts(error_buf.as_ptr() as *mut u8, len, len) }).into());
             }
 
             bind
