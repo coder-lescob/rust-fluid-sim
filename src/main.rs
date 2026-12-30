@@ -1,9 +1,15 @@
 #![allow(dead_code)]
 #![allow(clippy::single_match)]
 
-mod app_err;
-use app_err::AppErr;
+mod particle_renderer;
+mod shader;
+mod vertex;
+use anyhow::Result;
 use glfw::{Action, Context, Key};
+
+use crate::{particle_renderer::{PARTICLE_SIZE, ParticleRenderer}, vertex::Vertex};
+
+const SIM_PARTICLE_COUNT: usize = 1;
 
 // thanks to https://gist.github.com/newvertex/dd2d60290ba98f2c1c157898abb1f1e4
 fn gl_get_string<'a>(name: gl::types::GLenum) -> &'a str {
@@ -12,7 +18,7 @@ fn gl_get_string<'a>(name: gl::types::GLenum) -> &'a str {
     v.to_str().unwrap()
 }
 
-fn main() -> Result<(), AppErr> {
+fn main() -> Result<()> {
     // initialize glfw
     let mut glfw = glfw::init_no_callbacks()?;
 
@@ -41,18 +47,30 @@ fn main() -> Result<(), AppErr> {
     println!("[INFO] GLSL version: {}", gl_get_string(gl::SHADING_LANGUAGE_VERSION));
 
     // get the size of the frame buffer
-    let (win_width, win_height) = window.get_framebuffer_size();
+    let (mut win_width, mut win_height) = window.get_framebuffer_size();
     unsafe { 
         gl::Viewport(0, 0, win_width, win_height);
         gl::ClearColor(0.0, 0.0, 0.0, 0.0);
     }
+
+    println!("[INFO] Viewport {win_width}x{win_height}");
+
+    let particle_renderer = ParticleRenderer::<{SIM_PARTICLE_COUNT}>::new()?;
+    
+    let particles: [Vertex; SIM_PARTICLE_COUNT] = [
+        (0.1, 0.1).into(); SIM_PARTICLE_COUNT
+    ];
+    
+    let inv_ratio = win_height as f32 / win_width as f32;
+    println!("[INFO] window size: {}x{}", 10.0, 10.0 * inv_ratio);
+    println!("[INFO] {}", PARTICLE_SIZE * (10.0 * inv_ratio));
 
     while !window.should_close() {
         unsafe {
             gl::Clear(gl::COLOR_BUFFER_BIT);
         }
         
-        // TODO: render stuff
+        particle_renderer.render(&particles, (10.0, 10.0 * inv_ratio));
 
         window.swap_buffers();
 
@@ -61,6 +79,15 @@ fn main() -> Result<(), AppErr> {
             match event {
                 glfw::WindowEvent::Key(Key::Escape, _, Action::Press, _) => {
                     window.set_should_close(true);
+                }
+                glfw::WindowEvent::Size(w, h) => {
+                    win_width  = w;
+                    win_height = h;
+
+                    // resized window
+                    unsafe { gl::Viewport(0, 0, win_width, win_height);}
+
+                    println!("[INFO] Viewport resized to {win_width}x{win_height}");
                 }
                 _ => {}
             }
