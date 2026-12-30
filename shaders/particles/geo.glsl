@@ -12,7 +12,7 @@ out vec2 relative_coords;
 void main() {
   vec2 relative_square_size = particle_size / window_size;
 
-  vec2 corners[NUM_CORNERS] = {
+  const vec2 corners[NUM_CORNERS] = {
       vec2(-1,  1),
       vec2(-1, -1),
       vec2( 1,  1),

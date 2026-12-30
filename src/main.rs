@@ -3,14 +3,15 @@
 
 mod particle_renderer;
 mod shader;
-mod vertex;
+mod vec2;
+mod fluid;
+
 use anyhow::Result;
 use glfw::{Action, Context, Key};
-use rand::RngExt;
 
-use crate::{particle_renderer::{DISPLAY_SCALE, ParticleRenderer}, vertex::Vertex};
+use crate::{fluid::Fluid, particle_renderer::ParticleRenderer};
 
-const SIM_PARTICLE_COUNT: usize = 100000;
+const SIM_PARTICLE_COUNT: usize = 1000;
 
 // thanks to https://gist.github.com/newvertex/dd2d60290ba98f2c1c157898abb1f1e4
 fn gl_get_string<'a>(name: gl::types::GLenum) -> &'a str {
@@ -60,19 +61,14 @@ fn main() -> Result<()> {
 
     let particle_renderer = ParticleRenderer::<{SIM_PARTICLE_COUNT}>::new()?;
     
-    let mut rng = rand::rng();
-    let mut particles: [Vertex; SIM_PARTICLE_COUNT] = [Vertex::default(); SIM_PARTICLE_COUNT];
-    for particle in particles.iter_mut() {
-        particle.x = (rng.random_range(0..win_width) - win_width / 2) as f32 * DISPLAY_SCALE * 2.0;
-        particle.y = (rng.random_range(0..win_height) - win_height / 2) as f32 * DISPLAY_SCALE * 2.0;
-    }
+    let fluid = Fluid::new(SIM_PARTICLE_COUNT, 0.25); 
     
     while !window.should_close() {
         unsafe {
             gl::Clear(gl::COLOR_BUFFER_BIT);
         }
         
-        particle_renderer.render(&particles, (win_width as f32, win_height as f32));
+        particle_renderer.render(fluid.get_vertices(), (win_width as f32, win_height as f32));
 
         window.swap_buffers();
 

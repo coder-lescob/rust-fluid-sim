@@ -1,7 +1,7 @@
 use gl::types::*;
 use anyhow::Result;
 use crate::shader::{Shader, ShaderError};
-use crate::vertex::Vertex;
+use crate::vec2::Vec2;
 
 pub const DISPLAY_SCALE: f32 = 0.01;
 pub const PARTICLE_SIZE: f32 = 0.06;
@@ -56,24 +56,25 @@ impl<const PARTICLE_COUNT: usize> ParticleRenderer<PARTICLE_COUNT> {
         unsafe { gl::BindVertexArray(vao) };
         unsafe {
             gl::BindBuffer(gl::ARRAY_BUFFER, vbo);
-            gl::BufferData(gl::ARRAY_BUFFER, (size_of::<[Vertex; PARTICLE_COUNT]>()) as isize, std::ptr::null(), gl::DYNAMIC_DRAW);
+            gl::BufferData(gl::ARRAY_BUFFER, (size_of::<[Vec2; PARTICLE_COUNT]>()) as isize, std::ptr::null(), gl::DYNAMIC_DRAW);
             
             // allocate the VBO to the right shader
-            gl::VertexAttribPointer(0, 2, gl::FLOAT, gl::FALSE, size_of::<Vertex>() as i32, std::ptr::null());
+            gl::VertexAttribPointer(0, 2, gl::FLOAT, gl::FALSE, size_of::<Vec2>() as i32, std::ptr::null());
             gl::EnableVertexAttribArray(0);
         }
         unsafe { gl::BindVertexArray(0) };
 
         Ok(Self { program, vao, vbo })
     }
-
-    pub fn render(&self, particles: &[Vertex; PARTICLE_COUNT], screen_size: (f32, f32)) {
+    
+    /// WARNING: The length if particles must be PARTICLE_COUNT
+    pub fn render(&self, particles: &[Vec2], screen_size: (f32, f32)) {
         unsafe { gl::UseProgram     (self.program)                               };
         unsafe { gl::BindVertexArray(self.vao)                            };
         unsafe { gl::BindBuffer     (gl::ARRAY_BUFFER, self.vbo) };
         unsafe {
             // write the particles to the buffer
-            gl::BufferSubData(gl::ARRAY_BUFFER, 0, size_of::<[Vertex; PARTICLE_COUNT]>() as isize, particles.as_ptr() as *const std::ffi::c_void);
+            gl::BufferSubData(gl::ARRAY_BUFFER, 0, size_of::<[Vec2; PARTICLE_COUNT]>() as isize, particles.as_ptr() as *const std::ffi::c_void);
             
             // send the uniforms to the gpu
             gl::Uniform2f(gl::GetUniformLocation(self.program, c"window_size"  .as_ptr()), screen_size.0 * DISPLAY_SCALE, screen_size.1 * DISPLAY_SCALE);
