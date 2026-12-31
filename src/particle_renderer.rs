@@ -67,8 +67,7 @@ impl<const PARTICLE_COUNT: usize> ParticleRenderer<PARTICLE_COUNT> {
         Ok(Self { program, vao, vbo })
     }
     
-    /// WARNING: The length if particles must be PARTICLE_COUNT
-    pub fn render(&self, particles: &[Vec2], screen_size: (f32, f32)) {
+    pub fn render(&self, particles: &[Vec2; PARTICLE_COUNT], screen_size: (f32, f32)) {
         unsafe { gl::UseProgram     (self.program)                               };
         unsafe { gl::BindVertexArray(self.vao)                            };
         unsafe { gl::BindBuffer     (gl::ARRAY_BUFFER, self.vbo) };
