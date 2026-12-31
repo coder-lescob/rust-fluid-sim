@@ -61,7 +61,7 @@ fn main() -> Result<()> {
 
     let particle_renderer = ParticleRenderer::<{SIM_PARTICLE_COUNT}>::new()?;
     
-    let mut fluid = Fluid::new(SIM_PARTICLE_COUNT, 0.3, 1); 
+    let mut fluid = Fluid::new(SIM_PARTICLE_COUNT, 0.3, 1, 1.0, 1.0); 
     
     while !window.should_close() {
         // simulation:

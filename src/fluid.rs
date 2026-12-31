@@ -1,4 +1,4 @@
-use std::{time::Instant};
+use std::{time::Instant, f32::consts::PI};
 use crate::vec2::Vec2;
 
 #[allow(non_upper_case_globals)] // silly rust compiler mixs together G and g...
@@ -8,11 +8,13 @@ pub struct Fluid {
     positions:  Vec<Vec2>,
     velocities: Vec<Vec2>,
     last_time: Instant,
-    sim_substeps: usize,
+    pub sim_substeps: usize,
+    pub smoothing_radius: f32,
+    pub mass: f32,
 }
 
 impl Fluid {
-    pub fn new(particle_count: usize, particle_spacing: f32, sim_substeps: usize) -> Self {
+    pub fn new(particle_count: usize, particle_spacing: f32, sim_substeps: usize, smoothing_radius: f32, mass: f32) -> Self {
         let mut pos = Vec::<Vec2>::with_capacity(particle_count);
         let mut vel = Vec::<Vec2>::with_capacity(particle_count);
         let sqr_size = particle_count.isqrt() as i32;
@@ -27,6 +29,8 @@ impl Fluid {
             velocities: vel,
             last_time: Instant::now(),
             sim_substeps,
+            smoothing_radius,
+            mass
         }
     }
 
@@ -42,11 +46,32 @@ impl Fluid {
     }
 
     fn step(&mut self, dt: f32) {
-        for (pos, vel) in self.positions.iter_mut().zip(self.velocities.iter_mut()) {
-            // gravity
-            vel.y -= g * dt;
-            *pos = *pos + *vel * dt;
+        // for (pos, vel) in self.positions.iter_mut().zip(self.velocities.iter_mut()) {
+        //     // gravity
+        //     vel.y -= g * dt;
+        //     *pos = *pos + *vel * dt;
+        // }
+
+        println!("[INFO] density at (0, 0): {}", self.get_density_at((0.0, 0.0).into()))
+    }
+
+    fn smoothing_kernel(&self, distance: f32) -> f32 {
+        let val = (self.smoothing_radius - distance).max(0.0);
+        let volum = 0.5 * PI * self.smoothing_radius.powf(4.0);
+        val * val * val / volum
+    }
+
+    fn get_density_at(&self, pos: Vec2) -> f32 {
+        let mut density = 0.0;
+        for particle_pos in self.positions.iter() {
+            // get distance
+            let offset = *particle_pos - pos;
+            let dst = offset.length();
+            
+            // sum up density
+            density += self.mass * self.smoothing_kernel(dst);
         }
+        density
     }
 
     pub fn get_vertices(&self) -> &[Vec2] {
