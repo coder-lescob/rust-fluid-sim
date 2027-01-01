@@ -47,14 +47,12 @@ impl<const PARTICLE_COUNT: usize> Fluid<PARTICLE_COUNT> {
         }
     }
 
-    fn step(&mut self, _dt: f32) {
-        // for (pos, vel) in self.positions.iter_mut().zip(self.velocities.iter_mut()) {
-        //     // gravity
-        //     vel.y -= g * dt;
-        //     *pos = *pos + *vel * dt;
-        // }
-
-        println!("[INFO] density at (0, 0): {}", self.get_density_at((0.0, 0.0).into()))
+    fn step(&mut self, dt: f32) {
+        for (pos, vel) in self.positions.iter_mut().zip(self.velocities.iter_mut()) {
+            // gravity
+            vel.y -= g * dt;
+            *pos = *pos + *vel * dt;
+        }
     }
 
     fn smoothing_kernel(&self, distance: f32) -> f32 {
