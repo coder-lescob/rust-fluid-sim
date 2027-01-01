@@ -42,12 +42,12 @@ impl<const TYPE: GLenum> Shader<TYPE> {
             if success == 0 {
                 unsafe { gl::DeleteShader(bind) };
                 let error_buf = std::ffi::CString::default();
-                unsafe { gl::GetShaderInfoLog(bind, 512, std::ptr::null::<i32>() as *mut i32, error_buf.as_ptr() as *mut i8) };
+                let mut len = 0i32;
+                unsafe { gl::GetShaderInfoLog(bind, 512, &mut len as *mut i32, error_buf.as_ptr() as *mut i8) };
                 
                 // bad things happened...
                 println!("[ERROR] compilation of {path} failed");
-                let len = unsafe { libc::strlen(error_buf.as_ptr()) };
-                return Err(ShaderError::CompileErr(unsafe { String::from_raw_parts(error_buf.as_ptr() as *mut u8, len, len) }).into());
+                return Err(ShaderError::CompileErr(unsafe { String::from_raw_parts(error_buf.as_ptr() as *mut u8, len as usize, len as usize) }).into());
             }
 
             bind
